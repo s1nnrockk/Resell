@@ -303,7 +303,7 @@ const o={id:Date.now(),ad:a.id,name:any(NAMES)},kinds=['buy','low','low','swap',
 if(kind=='swap'){const x=any(BASE.filter(b=>b.cat<8&&b.price<=a.price*1.2&&b.price>=a.price*.4));if(!x)return;o.swap=x;o.add=Math.max(0,Math.round((a.price-x.price)/200)*100);say=`Здравствуйте! Меняю на «${x.title}»${o.add?` с доплатой ${rub(o.add)}`:''}. Интересно?`}
 else if(kind=='buy'&&a.price<=max){o.price=a.price;say=any(['Здравствуйте! Ещё актуально? Беру за вашу цену.','Добрый день, заберу сегодня без торга.'])}
 else{o.price=Math.max(1,Math.round(a.price*(.6+Math.random()*.3)/10)*10);say=any([`Привет! Отдадите за ${rub(o.price)}? Заберу сегодня.`,`Скиньте до ${rub(o.price)}, и я беру.`])}
-o.max=Math.max(max,o.price||0);o.log=[{t:say}];a.n=(a.n||0)+1;S.offers.unshift(o);if(S.autoDelivery?.active&&S.autoDelivery.enabled&&!o.swap&&o.price>=a.price){accept(o);if(S.autoDelivery.bonus)money(Math.round(o.price*S.autoDelivery.bonus*.02),'Бонус авто выдачи');toast('Авто выдача: продано за '+rub(o.price))}else toast(o.name+': '+say,o.id);save();
+o.max=Math.max(max,o.price||0);o.log=[{t:say}];a.n=(a.n||0)+1;S.offers.unshift(o);if(S.autoDelivery?.active&&S.autoDelivery.enabled&&!o.swap&&o.price>=a.price){accept(o);toast('Авто выдача: продано за '+rub(o.price))}else toast(o.name+': '+say,o.id);save();
 if(app=='resale'&&tab=='chats'&&!view&&document.activeElement.tagName!='INPUT')render()}
 function counter(f){const o=S.offers.find(x=>x.id==f.dataset.counter),t=String(new FormData(f).get('price')).trim();if(!o||!t)return;
 const m=t.replace(/(\d)\s+(?=\d{3})/g,'$1').match(/\d+/),time=/завтр|сегодня|\d:\d\d|(^|\s)в \d{1,2}($|\s)/i.test(t),p=o.swap||time||!m?0:+m[0];
