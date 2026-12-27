@@ -178,8 +178,7 @@ S.ads.push({id,title:f.title,price:+f.price,cat:+f.cat,city:f.city,desc:f.desc,i
 tab='me';view={id};save();render()}
 if(e.target.id=='send'){const id=view.id,t=$('#text').value.trim();if(!t)return;
 (S.chats[id]||=[]).push({me:1,t});$('#text').value='';save();msgs(id);
-const r=answer(ad(id),t);save();if(!r)return;typing.add(id);msgs(id);
-setTimeout(()=>{typing.delete(id);if(!S.chats[id])return;S.chats[id].push({t:r});save();msgs(id)},900+r.length*30)}});
+if(!S.aiKey){const r=answer(ad(id),t);save();if(!r)return;typing.add(id);msgs(id);setTimeout(()=>{typing.delete(id);if(!S.chats[id])return;S.chats[id].push({t:r});save();msgs(id)},900+r.length*30)}}});
 let recent=S.recent||[];const TITLES={resale:'Resale',notes:'Заметки',bank:'Банк'};
 S.bank||={bal:10000,debts:[],dep:0,hist:[]};
 if(S.bank.dep)S.bank.dep=Math.round(S.bank.dep*1.01);
@@ -383,7 +382,7 @@ ${S.modUnlocked?`<div class="mod-tools">
 <label class="mod-label" for="mod-money">Количество игровых денег</label><div class="mod-inline"><input id="mod-money" type="number" min="1" step="1" placeholder="Например, 1000000"><button class="pri" data-a="modmoney">Начислить</button></div>
 <label class="mod-label" for="mod-item">Предмет для выдачи</label><div class="mod-inline"><select id="mod-item">${BASE.map((x,i)=>`<option value="${i}">${esc(x.title)}</option>`).join('')}</select><button class="pri" data-a="moditem">Выдать</button></div>
 <p class="mod-note">Предметы появятся в инвентаре, деньги — на игровом счёте.</p></div>`:`<div class="mod-tools"><label class="mod-label" for="mod-code">Код доступа</label><div class="mod-inline"><input id="mod-code" type="password" placeholder="Введите код" autocomplete="off"><button class="pri" data-a="modunlock">Разблокировать</button></div><p class="mod-note">Введите код, чтобы открыть инструменты модификации.</p></div>`}
-</section><h3>приколю</h3><section class="pupe-settings"><div class="pupe-setting-head"><div><b>Пупэ на экране</b><small>Пусть прыгают поверх приложений</small></div><button class="pupe-toggle" type="button" data-pupe-toggle aria-pressed="${!!S.pupe?.enabled}">${!!S.pupe?.enabled?'Включено':'Выключено'}</button></div><label class="pupe-range">Количество <b id="pupe-count-val">${S.pupe?.count??3}</b><input id="pupe-count" type="range" min="1" max="8" step="1" value="${S.pupe?.count??3}"></label><label class="pupe-range">Размер <b id="pupe-size-val">${S.pupe?.size??105} px</b><input id="pupe-size" type="range" min="48" max="190" step="1" value="${S.pupe?.size??105}"></label><small class="pupe-hint">Пупэ будут прыгать по всему экрану. Настройки сохраняются.</small></section><h3>ИИ в чатах</h3><input type="password" id="aikey" placeholder="Ключ OpenRouter" value="${esc(S.aiKey||'')}" autocomplete="off"><h3>Игра</h3><p>День ${day()+1}, скидка ${off()}%</p><button data-a="reset">Начать заново</button>`}else base();
+</section><h3>приколю</h3><section class="pupe-settings"><div class="pupe-setting-head"><div><b>Пупэ на экране</b><small>Пусть прыгают поверх приложений</small></div><button class="pupe-toggle" type="button" data-pupe-toggle aria-pressed="${!!S.pupe?.enabled}">${!!S.pupe?.enabled?'Включено':'Выключено'}</button></div><label class="pupe-range">Количество <b id="pupe-count-val">${S.pupe?.count??3}</b><input id="pupe-count" type="range" min="1" max="8" step="1" value="${S.pupe?.count??3}"></label><label class="pupe-range">Размер <b id="pupe-size-val">${S.pupe?.size??105} px</b><input id="pupe-size" type="range" min="48" max="190" step="1" value="${S.pupe?.size??105}"></label><small class="pupe-hint">Пупэ будут прыгать по всему экрану. Настройки сохраняются.</small></section><h3>ИИ в чатах</h3><section class="ai-chat-settings"><label>Провайдер<select id="ai-provider"><option value="groq" ${(!S.aiProvider||S.aiProvider==='groq')?'selected':''}>Groq</option><option value="openrouter" ${S.aiProvider==='openrouter'?'selected':''}>OpenRouter</option></select></label><label>API Key<input type="password" id="aikey" placeholder="${(!S.aiProvider||S.aiProvider==='groq')?'Ключ Groq (gsk_…)' : 'Ключ OpenRouter'}" value="${esc(S.aiKey||'')}" autocomplete="off"></label><small>Ключ сохраняется только в локальных данных этого браузера и не записывается в GitHub. Для Groq используется модель openai/gpt-oss-20b.</small></section><h3>Игра</h3><p>День ${day()+1}, скидка ${off()}%</p><button data-a="reset">Начать заново</button>`}else base();
 if(S.wallImg)$('#area').style.background=`url(${S.wallImg}) center/cover`;
 if(app!='resale')return;const B=$('#body');
 if(view&&view.meet){const m=S.meet[view.meet];$('header').hidden=true;$('#nav').hidden=true;B.className='chat';
@@ -422,19 +421,28 @@ let last=JSON.stringify(S.bank.hist[0]);
 setInterval(()=>{const h=S.bank.hist[0],j=JSON.stringify(h);if(j!=last){last=j;h&&note('Банк',(h.n>0?'+':'')+h.n+' ₽ · '+h.t)}
 S.offers.forEach(o=>{if(!o.d){o.d=1;const k=[1.15,1,.85][S.diff];o.max=Math.round(o.max*k)}});mt()},1000);
 function shade(){$('#shade')?.remove();const d=new Date();$('#area').insertAdjacentHTML('beforeend',`<div id="shade"><h1>${d.toTimeString().slice(0,5)}</h1><p>${d.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'})}</p>${S.notes.map(n=>`<div class="nt"><i>${n.who[0]}</i><div><b>${n.who}</b> · ${n.at}<small>${esc(n.t)}</small></div></div>`).join('')||'<p>Нет уведомлений</p>'}<div class="row" style="justify-content:center"><button id="clr">Очистить</button><button id="shx">✕</button></div></div>`)}
-document.addEventListener('input',e=>{if(e.target.id=='aikey'){S.aiKey=e.target.value.trim();save()}});
+document.addEventListener('input',e=>{if(e.target.id=='aikey'){S.aiKey=e.target.value.trim();save()}});document.addEventListener('change',e=>{if(e.target.id=='ai-provider'){S.aiProvider=e.target.value;save();render()}});
 let aiErr=0;
-setInterval(async()=>{if(!S.aiKey||app!='resale'||!view||!view.chat)return;
+setInterval(async()=>{
+if(!S.aiKey||app!='resale'||!view||!view.chat)return;
 const o=view.offer&&offer(),a=ad(view.id),log=view.meet?S.meet[view.meet]?.log:o?o.log:S.chats[view.id];
-const last=log?.at(-1);if(!last||last.me||last.ai||!log.at(-2)?.me)return;
-last.ai=1;const draft=last.t,show=()=>{const els=document.querySelectorAll('#win .m');if(els.length)els[els.length-1].textContent=last.t};
-const role=(view.offer?'покупатель, пользователь продаёт тебе товар':'продавец, пользователь покупает у тебя товар')+(view.meet?', вы сейчас встретились лично':', вы переписываетесь');
-const sys=`Это игра про объявления. Ты ${role}. Товар: ${a.title}, цена ${a.price} ₽, город ${a.city}. Отвечай по-русски, живо и коротко, как обычный человек, без мата и непристойностей. Передай смысл черновика ответа и не меняй цены и договорённости. Черновик: «${draft}»`;
-last.t='…';show();
-try{const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+S.aiKey,'Content-Type':'application/json'},body:JSON.stringify({model:'openrouter/auto',max_tokens:200,messages:[{role:'system',content:sys},...log.slice(-9,-1).map(m=>({role:m.me?'user':'assistant',content:m.t}))]})});
-if(!r.ok)throw r.status;last.t=(await r.json()).choices[0].message.content.trim()||draft}
-catch(err){last.t=draft;if(Date.now()-aiErr>30000){aiErr=Date.now();toast('ИИ не ответил: '+(typeof err=='number'?'ошибка '+err:'нет связи'))}}
-save();show()},500);
+const last=log?.at(-1);if(!last||!last.me||last.ai)return;
+last.ai=1;
+const role=(view.offer||a.mine?'покупатель, который хочет купить товар у пользователя':'продавец объявления, у которого пользователь хочет купить товар')+(view.meet?', вы сейчас общаетесь лично':', вы переписываетесь в чате');
+const sys=`Ты — персонаж в симуляторе объявлений Resell. ${role}. Имя персонажа: ${o?.name||a.seller}. Товар: ${a.title}, цена: ${a.price} ₽, город: ${a.city}. Описание: ${a.desc||'не указано'}. Пиши только по-русски, коротко и естественно, как живой человек. У тебя свой характер; можешь задавать уточняющие вопросы, торговаться, предлагать обмен или отказаться. Помни всю переписку и не повторяйся. Не выдумывай характеристики товара и не утверждай, что реальная оплата или доставка уже совершены: это игровая переписка. Отвечай непосредственно на последнее сообщение пользователя.`;
+const pending={t:'…',pending:1};log.push(pending);save();
+const show=()=>{if(view&&view.id==a.id)msgs(a.id);else if(view?.offer){const el=$('#win .olog');if(el)el.innerHTML=log.map(x=>'<div class="m '+(x.me?'me':'')+'">'+esc(x.t)+'</div>').join('');}};
+show();
+try{
+const provider=S.aiProvider||'groq',url=provider==='groq'?'https://api.groq.com/openai/v1/chat/completions':'https://openrouter.ai/api/v1/chat/completions';
+const model=provider==='groq'?'openai/gpt-oss-20b':'openrouter/auto';
+const history=log.filter(x=>!x.pending).slice(-12).map(x=>({role:x.me?'user':'assistant',content:x.t}));
+const r=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+S.aiKey,'Content-Type':'application/json'},body:JSON.stringify({model,max_completion_tokens:220,temperature:.85,messages:[{role:'system',content:sys},...history]})});
+if(!r.ok){const detail=await r.text();throw new Error(r.status+' '+detail.slice(0,180))}
+pending.t=(await r.json()).choices?.[0]?.message?.content?.trim()||'Можешь уточнить?';
+}catch(err){pending.t='Не получилось ответить. Проверь API-ключ и подключение.';if(Date.now()-aiErr>30000){aiErr=Date.now();toast('Ошибка ИИ: '+String(err.message||err).slice(0,100))}}
+delete pending.pending;save();show();
+},650);
 let sh=null;document.addEventListener('touchstart',e=>{const y=e.touches[0].clientY-$('#area').getBoundingClientRect().top;sh=y<45?e.touches[0].clientY:null},{passive:true});
 document.addEventListener('touchend',e=>{if(sh!=null&&e.changedTouches[0].clientY-sh>60)shade()});
 document.addEventListener('click',e=>{if(e.target.id=='clock')shade();if(e.target.id=='clr'){S.notes=[];save();shade()}if(e.target.id=='shx')$('#shade').remove()});
@@ -526,5 +534,5 @@ document.addEventListener('input',e=>{
 const oldRender=render;render=function(){oldRender();mount()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
-</script></body>
+</script><style id="groq-chat-settings">.ai-chat-settings{display:grid;gap:12px;padding:15px;border:1px solid #ffffff20;border-radius:17px;background:#172229}.ai-chat-settings label{display:grid;gap:7px;font-size:13px;font-weight:650}.ai-chat-settings input,.ai-chat-settings select{width:100%;min-width:0;padding:13px;border:1px solid #344247;border-radius:12px;background:#10191e;color:#edf5f2}.ai-chat-settings small{font-size:11px;line-height:1.5;color:#9aaba5}</style></body>
 </html>
