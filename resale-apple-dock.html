@@ -445,6 +445,7 @@ const key=()=>view.offer?'o'+view.offer:'s'+view.id;
 const offer=()=>S.offers.find(o=>o.id==view.offer);
 const base=render;render=()=>{
 document.body.classList.toggle('organized',!!S.organized);
+document.body.classList.toggle('organized-resale',!!S.organized&&app==='resale');
 if(app=='settings'){$('#win').hidden=false;$('header').hidden=false;$('#nav').hidden=true;$('#wt').textContent='Настройки';const B=$('#body');B.className='';
 B.innerHTML=`<section class="pref-card"><div class="pref-copy"><b>Режим организованности</b><small>Аккуратные отступы, сетки и выравнивание интерфейса</small></div><button class="ios-switch" type="button" role="switch" aria-checked="${!!S.organized}" data-a="organized" aria-label="Режим организованности"></button></section><h3>Сложность</h3><div class="row">${['Легко','Нормально','Сложно'].map((t,i)=>`<button class="${S.diff==i?'sel':''}" data-a="diff" data-v="${i}">${t}</button>`).join('')}</div><h3>Обои</h3><div class="row">${['Фиолет','Море','Закат'].map((t,i)=>`<button data-a="wp" data-v="${i}">${t}</button>`).join('')}</div><label>Своё фото<input type="file" id="wp" accept="image/*"></label><h3>Mod Menu</h3><section class="mod-panel">
 <div class="mod-head"><span class="mod-mark">M</span><div><b>Режим модификаций</b><small>Дополнительные возможности игрового режима</small></div><span class="mod-state">${S.modUnlocked?'АКТИВЕН':'ЗАКРЫТ'}</span></div>
@@ -894,5 +895,89 @@ body.organized #body .ob-msg{padding:11px 13px;border-radius:12px;background:#20
 .mod-label{font-size:12px;font-weight:650;color:#c9c9cf}
 .mod-inline{display:flex;gap:8px;align-items:center}.mod-inline input,.mod-inline select{min-width:0;flex:1;width:100%}.mod-inline button{flex:none;padding:11px 13px}
 .mod-note{margin:2px 0 0}
-</style></body>
+</style>
+<style id="organized-resale-remake">
+/* Full Resale redesign — enabled only while Organized mode is active. */
+body.organized-resale{--or-bg:#f3f5ef;--or-paper:#fff;--or-ink:#17231e;--or-muted:#78857d;--or-line:#e4e9e1;--or-green:#176b4b;--or-green2:#0e5039;--or-lime:#d8f36a;--or-shadow:0 12px 34px rgba(27,54,39,.075);background:var(--or-bg);color:var(--or-ink)}
+body.organized-resale #area{background:var(--or-bg)!important}
+body.organized-resale #win{background:var(--or-bg);color:var(--or-ink);box-shadow:none}
+@media(min-width:720px){body.organized-resale #win{inset:12px 14%;border:1px solid #dfe6dc;border-radius:26px;box-shadow:0 26px 80px #173a291c}}
+body.organized-resale header{min-height:64px;padding:12px 18px;background:var(--or-paper);border:0;border-bottom:1px solid var(--or-line)}
+body.organized-resale header b{font-size:21px;letter-spacing:-.7px;color:var(--or-ink)}
+body.organized-resale #wt{display:flex;align-items:center;gap:8px}
+body.organized-resale #wt:before{content:"";width:10px;height:10px;border-radius:4px;background:var(--or-green);box-shadow:0 0 0 4px #176b4b13}
+body.organized-resale #body{padding:18px 17px 30px!important;background:var(--or-bg);color:var(--or-ink);scrollbar-width:thin;scrollbar-color:#c8d4c8 transparent}
+body.organized-resale #body h1{font-size:clamp(29px,7vw,39px);line-height:1.04;letter-spacing:-1.6px;color:var(--or-ink);font-weight:850;margin:10px 0}
+body.organized-resale #body h2,body.organized-resale #body h3{color:var(--or-ink);letter-spacing:-.55px}
+body.organized-resale #body h3{font-size:19px;margin:23px 0 12px}
+body.organized-resale #body p{line-height:1.55}
+body.organized-resale #body small{color:var(--or-muted)}
+body.organized-resale #body input:not([type=file]),body.organized-resale #body select,body.organized-resale #body textarea{min-height:48px;padding:13px 15px;border:1px solid var(--or-line);border-radius:15px;background:#fff;color:var(--or-ink);outline:none;box-shadow:0 2px 5px #173a2905;transition:border-color .2s,box-shadow .2s}
+body.organized-resale #body input:focus,body.organized-resale #body select:focus,body.organized-resale #body textarea:focus{border-color:#6ca88b;box-shadow:0 0 0 4px #176b4b12}
+body.organized-resale #body button{border-radius:14px;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background .2s}
+body.organized-resale #body button:active{transform:scale(.97)}
+body.organized-resale #body .pri,body.organized-resale #body button.sel{background:var(--or-green)!important;color:#fff!important;border:1px solid var(--or-green)!important;box-shadow:0 7px 16px #176b4b20}
+body.organized-resale #body .row{gap:9px}
+body.organized-resale #body:has(#q):before{content:"Покупай с умом. Продавай легко.";display:block;padding:21px 19px;margin:0 0 16px;border-radius:22px;background:linear-gradient(115deg,#124d38,#207653 72%,#65a66d);color:#fff;font-size:clamp(21px,5.4vw,28px);font-weight:850;letter-spacing:-1px;line-height:1.08;box-shadow:0 14px 30px #176b4b22}
+body.organized-resale #body:has(#q):after{content:"Находи вещи, которые подходят именно тебе";display:block;position:relative;margin:-52px 0 17px 20px;padding-top:0;color:#d4eadb;font-size:11px;pointer-events:none}
+body.organized-resale #body:has(#q) #q{margin:0 0 13px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2378857d' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 15px center;padding-left:44px}
+body.organized-resale #body .chips{gap:8px;margin:4px 0 14px;padding:2px 1px 5px;scrollbar-width:none}
+body.organized-resale #body .chips button{flex:none;padding:9px 14px;border:1px solid #e0e7df;background:#fff;color:#5d6b62;border-radius:99px;font-size:12px;font-weight:650}
+body.organized-resale #body .chips button.sel{background:var(--or-green)!important;color:#fff!important;border-color:var(--or-green)!important}
+body.organized-resale #body #sort{width:100%;min-height:43px;margin-bottom:8px;background-color:#fff;font-size:12px}
+body.organized-resale #body #count{display:block;margin:7px 2px 3px;font-size:11px;font-weight:650}
+body.organized-resale #body #grid,body.organized-resale #body .g{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:12px}
+body.organized-resale #body .it{min-width:0;padding:0 0 11px;text-align:left;background:#fff;border:1px solid #e8ede6;border-radius:19px;overflow:hidden;box-shadow:var(--or-shadow);color:var(--or-ink);font-size:13px;font-weight:650;line-height:1.35}
+body.organized-resale #body .it .pic{aspect-ratio:1/1;margin:0 0 10px;border-radius:0;background:linear-gradient(145deg,#e9eee7,#f8faf6);color:#87948b}
+body.organized-resale #body .it .pic img{object-fit:cover;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+body.organized-resale #body .it:active .pic img{transform:scale(1.035)}
+body.organized-resale #body .it .price{padding:0 11px 3px;font-size:16px;letter-spacing:-.35px;color:var(--or-green2)}
+body.organized-resale #body .it>small{padding:4px 11px 0;font-size:10px;font-weight:500;line-height:1.35}
+body.organized-resale #body .it{padding-bottom:12px}
+body.organized-resale #body .it:not(:has(.price)){padding:10px}
+body.organized-resale #body .line,body.organized-resale #body .of{width:100%;padding:14px;margin:9px 0;border:1px solid var(--or-line);border-radius:16px;background:#fff;color:var(--or-ink);text-align:left;box-shadow:0 5px 16px #173a2908}
+body.organized-resale #body .line b{font-size:13px}
+body.organized-resale #body .line small{margin-top:5px;font-size:11px}
+body.organized-resale #body form{width:100%;max-width:none;gap:11px;padding:15px;border:1px solid var(--or-line);border-radius:20px;background:#fff;box-shadow:var(--or-shadow)}
+body.organized-resale #body form label{display:grid;gap:8px;color:#526258;font-size:12px;font-weight:650}
+body.organized-resale #body form input[type=file]{font-size:12px;color:var(--or-muted)}
+body.organized-resale #body form button{min-height:48px}
+body.organized-resale #body .detail,body.organized-resale #body .hero{color:var(--or-ink)}
+body.organized-resale #body .pic.big{margin:0 -17px 17px;width:calc(100% + 34px);max-width:none;aspect-ratio:1.08;background:#e8eee7;border-radius:0 0 24px 24px}
+body.organized-resale #body .pic.big img{object-fit:contain}
+body.organized-resale #body .buy{margin:18px -17px -30px;padding:12px 17px calc(12px + env(safe-area-inset-bottom));background:#fffffff2;border-top:1px solid var(--or-line)}
+body.organized-resale #body .buy button{min-height:50px;border-radius:15px;font-weight:750}
+body.organized-resale #body .buy button:not(.pri){background:#eaf1e9;color:var(--or-green)}
+body.organized-resale #body .kv{padding:12px 0;border-bottom:1px solid var(--or-line);font-size:13px}
+body.organized-resale #body .kv span{color:var(--or-muted)}
+body.organized-resale #body .bc{padding:21px;border-radius:22px;background:linear-gradient(125deg,#124d38,#247a54);color:#e6f4e8;box-shadow:0 15px 32px #176b4b20}
+body.organized-resale #body .bc b{font-size:30px;color:#fff;letter-spacing:-1px}
+body.organized-resale #body .th{gap:8px;padding:3px 0 12px}
+body.organized-resale #body .pill{background:#fff;border:1px solid var(--or-line);color:var(--or-ink);border-radius:16px;box-shadow:0 4px 14px #173a2908}
+body.organized-resale #body .pill button{color:var(--or-ink)}
+body.organized-resale #body .who i{background:var(--or-green);color:#fff}
+body.organized-resale #body #msgs{padding:12px 0}
+body.organized-resale #body .m{padding:11px 14px;border-radius:17px 17px 17px 5px;background:#fff;color:var(--or-ink);box-shadow:0 4px 13px #173a2908;font-size:13px}
+body.organized-resale #body .m.me{border-radius:17px 17px 5px 17px;background:var(--or-green);color:#fff}
+body.organized-resale #body #send{display:flex;align-items:center;gap:8px;padding:8px;background:#fff;border:1px solid var(--or-line);border-radius:18px;box-shadow:0 8px 22px #173a2910}
+body.organized-resale #body #send .pill{flex:1;min-width:0;border:0;box-shadow:none}
+body.organized-resale #body #send input{border:0;box-shadow:none;min-width:0}
+body.organized-resale #body #send .go{width:46px;height:46px;display:grid;place-items:center;background:var(--or-green);color:#fff}
+body.organized-resale #body #send .go svg{width:20px;height:20px;fill:currentColor}
+body.organized-resale #body .empty{padding:28px 14px;text-align:center;color:var(--or-muted)}
+body.organized-resale #nav{position:relative;display:flex;gap:4px;padding:8px 9px calc(8px + env(safe-area-inset-bottom));background:#fff;border:0;border-top:1px solid #e7ece5}
+body.organized-resale #nav:after{top:7px;bottom:calc(7px + env(safe-area-inset-bottom));left:9px;width:calc((100% - 18px)/5);border-radius:15px;background:#e9f2e9;border:1px solid #dce9dc;box-shadow:inset 0 1px 0 #fff;filter:none;transform:translateX(calc(var(--dock-index)*100%))}
+body.organized-resale #nav button{min-height:54px;color:#8a968e!important;font-weight:650}
+body.organized-resale #nav button.on{color:var(--or-green)!important}
+body.organized-resale #nav button.on svg{filter:none;fill:var(--or-green)!important}
+body.organized-resale #nav button svg{fill:currentColor!important}
+body.organized-resale #nav button.on:before{background:transparent;box-shadow:none}
+body.organized-resale #body.chat{background:var(--or-bg);padding:12px 13px 12px!important}
+body.organized-resale #body.chat .obar{background:#f3f5eff2;border-top:1px solid var(--or-line);padding:10px 0}
+body.organized-resale #body.chat .obar input{background:#fff}
+body.organized-resale #body .toast{background:var(--or-green);color:#fff;border-radius:15px;box-shadow:0 8px 24px #173a2930}
+@media(max-width:370px){body.organized-resale #body{padding-left:12px!important;padding-right:12px!important}body.organized-resale #body #grid{gap:9px}body.organized-resale #body .it .price{font-size:14px}}
+@media(prefers-reduced-motion:reduce){body.organized-resale #body *,body.organized-resale #nav *{animation:none!important;transition:none!important}}
+</style>
+</body>
 </html>
