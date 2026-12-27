@@ -641,5 +641,84 @@ body.organized-resale #nav button.on{background:#22372a!important;color:#b5dfc2!
 /* Keep motion functional for the optional floating character. */
 #pupe-layer img{animation:pupe-hop var(--duration) cubic-bezier(.42,0,.58,1) var(--delay) infinite alternate!important}
 </style>
+
+<style id="resale-dock-round-redesign">
+/* Floating dock: one continuous capsule, never a row of square tiles. */
+#win{overflow:hidden}
+#body{padding-bottom:112px!important}
+#nav{
+ position:absolute!important;left:12px!important;right:12px!important;
+ bottom:max(12px,env(safe-area-inset-bottom))!important;
+ z-index:20!important;display:flex!important;align-items:center!important;
+ justify-content:space-around!important;gap:2px!important;
+ min-height:70px!important;padding:7px 9px!important;
+ border:1px solid rgba(198,226,207,.15)!important;
+ border-radius:28px!important;
+ background:rgba(20,29,23,.96)!important;
+ box-shadow:0 12px 34px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.055)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(145%)!important;
+ backdrop-filter:blur(18px) saturate(145%)!important;
+ overflow:visible!important;
+}
+#nav[hidden]{display:none!important}
+#nav:after{display:none!important;content:none!important}
+#nav button{
+ position:relative!important;display:flex!important;flex:1 1 0!important;
+ min-width:0!important;min-height:54px!important;height:54px!important;
+ flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:4px!important;padding:5px 1px!important;margin:0!important;
+ border:0!important;border-radius:999px!important;
+ background:transparent!important;color:#9aa99e!important;
+ font-size:9px!important;font-weight:560!important;line-height:1!important;
+ box-shadow:none!important;white-space:nowrap!important;
+}
+#nav button:before{
+ content:"";position:absolute;z-index:-1;left:10%;right:10%;top:3px;bottom:3px;
+ border-radius:999px;background:transparent;opacity:0;
+ transform:scale(.82);
+ transition:opacity .25s ease,transform .38s cubic-bezier(.22,1,.36,1),background .25s ease;
+}
+#nav button.on{color:#d9f3df!important;background:transparent!important}
+#nav button.on:before{
+ opacity:1;transform:scale(1);
+ background:rgba(120,185,154,.17);
+ box-shadow:inset 0 0 0 1px rgba(160,220,180,.12);
+}
+#nav button svg{
+ display:block!important;width:22px!important;height:22px!important;
+ margin:0!important;fill:none!important;stroke:currentColor!important;
+ stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+ transition:transform .35s cubic-bezier(.22,1,.36,1),color .2s ease!important;
+}
+#nav button.on svg{transform:translateY(-1px) scale(1.08);filter:none!important}
+#nav button:active{transform:scale(.92)!important}
+#nav button.on:after{
+ content:"";position:absolute;bottom:0;left:50%;width:4px;height:4px;
+ border-radius:50%;background:#a7d7b8;transform:translateX(-50%);
+}
+/* Replace sharp, boxy UI surfaces with softer, deliberately shaped components. */
+#body button{border-radius:999px!important}
+#body input:not([type=file]),#body select,#body textarea{border-radius:14px!important}
+#body .chips button{border-radius:999px!important}
+#body .it{border-radius:17px!important}
+#body .it .pic{border-radius:13px!important;margin:7px 7px 9px!important;overflow:hidden}
+#body .line,#body .of,#body details,#body .ad-auto-card,#body .ad-up,
+#body .mod-panel,#body .pupe-settings,#body .ai-chat-settings,
+#body .pref-card,#body form:not(#send),#body .empty,#body .ad-auto-hero,
+#body .bc{border-radius:19px!important}
+#body .pill,#body .th .pill,#body #send .pill{border-radius:999px!important}
+#body .m{border-radius:18px!important}
+#body .m.me{border-bottom-right-radius:7px!important}
+#body .m:not(.me){border-bottom-left-radius:7px!important}
+#body .buy{border-radius:20px 20px 0 0!important}
+#body .buy button,#body .go{border-radius:999px!important}
+#body .toast{border-radius:999px!important}
+@media(max-width:390px){
+ #nav{left:8px!important;right:8px!important;padding:6px!important;min-height:66px!important}
+ #nav button{font-size:8px!important;gap:3px!important}
+ #nav button svg{width:20px!important;height:20px!important}
+}
+@media(prefers-reduced-motion:reduce){#nav,#nav *{animation:none!important;transition:none!important}}
+</style>
 </body>
 </html>
