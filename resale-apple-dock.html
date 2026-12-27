@@ -192,7 +192,7 @@ if(tab=='new'){photo='';B.innerHTML=`<form id="add"><input name="title" placehol
 }
 document.addEventListener('click',e=>{
 const b=e.target.closest('[data-a]');if(!b)return;
-let a=b.dataset.a;const v=b.dataset.v,c=view&&ad(view.id),R=$('#rec');
+let a=b.dataset.a;if(['modunlock','modmoney','moditem'].includes(a))return;const v=b.dataset.v,c=view&&ad(view.id),R=$('#rec');
 if(a=='recents'){grab();R.hidden=!R.hidden;drawRec();return}
 if(a=='home'){grab();R.hidden=true;app=null;render();return}
 if(a=='killall'){[...recent].forEach(drop);R.hidden=true;return}
@@ -469,7 +469,7 @@ return any(['Чё-чё? Тут машины шумят, повтори.','Ага
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
 if(a=='sleep'){S.sleep++;save();gen();toast('Доброе утро! День '+(day()+1)+(off()?`, скидки −${off()}%`:''))}
 else if(a=='bt')bt=v;else if(a=='diff')S.diff=+v;else if(a=='wp'){S.wall=+v;S.wallImg=''}
-else if(a=='modunlock'){const code=$('#mod-code')?.value||'';if(code==='огурец'){S.modUnlocked=true;save();toast('Mod Menu разблокирован')}else toast('Неверный код');render()}
+else if(a=='modunlock'){const code=($('#mod-code')?.value||'').trim().toLowerCase();if(code==='огурец'){S.modUnlocked=true;save();toast('Mod Menu разблокирован')}else toast('Неверный код');render()}
 else if(a=='modmoney'){const field=$('#mod-money'),amount=Number(field?.value);if(!S.modUnlocked)return;if(!Number.isSafeInteger(amount)||amount<1){toast('Введите целое положительное число');return}money(amount,'Mod Menu: начисление игровых денег');toast('Начислено '+rub(amount));render()}
 else if(a=='moditem'){if(!S.modUnlocked)return;const index=Number($('#mod-item')?.value),source=BASE[index];if(!source)return;const id=Date.now()+Math.floor(Math.random()*1000),item={...source,id,seller:'Вы',mine:true,sold:false};S.kept.push(item);if(!S.orders.includes(id))S.orders.push(id);save();toast('Предмет добавлен в инвентарь');render()}
 else if(a=='reset'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Точно стереть всё?';return}localStorage.removeItem('resale');location.reload()}
