@@ -199,6 +199,7 @@ if(a=='killall'){[...recent].forEach(drop);R.hidden=true;return}
 if(a=='nav'){grab();if(!R.hidden){R.hidden=true;return}
 if(app=='resale'&&view)a='back';else{if(app=='resale'&&tab!='feed')tab='feed';else app=null;render();return}}
 if(a=='refresh'){gen();limit=40;view=null;render();$('#body').scrollTop=0;return}
+if(a=='organized')S.organized=!S.organized;
 if(a=='open'){app=v;R.hidden=true;S.recent=recent=[v,...recent.filter(x=>x!=v)]}
 if(a=='close'){grab();app=null}
 if(a=='wall')S.wall=(S.wall+1)%3;
@@ -437,8 +438,9 @@ return `<div class="bc">Дебетовая карта •• 2026<b>${n(k.bal)}<
 const key=()=>view.offer?'o'+view.offer:'s'+view.id;
 const offer=()=>S.offers.find(o=>o.id==view.offer);
 const base=render;render=()=>{
+document.body.classList.toggle('organized',!!S.organized);
 if(app=='settings'){$('#win').hidden=false;$('header').hidden=false;$('#nav').hidden=true;$('#wt').textContent='Настройки';const B=$('#body');B.className='';
-B.innerHTML=`<h3>Сложность</h3><div class="row">${['Легко','Нормально','Сложно'].map((t,i)=>`<button class="${S.diff==i?'sel':''}" data-a="diff" data-v="${i}">${t}</button>`).join('')}</div><h3>Обои</h3><div class="row">${['Фиолет','Море','Закат'].map((t,i)=>`<button data-a="wp" data-v="${i}">${t}</button>`).join('')}</div><label>Своё фото<input type="file" id="wp" accept="image/*"></label><h3>ИИ в чатах</h3><input type="password" id="aikey" placeholder="Ключ OpenRouter" value="${esc(S.aiKey||'')}" autocomplete="off"><h3>Игра</h3><p>День ${day()+1}, скидка ${off()}%</p><button data-a="reset">Начать заново</button>`}else base();
+B.innerHTML=`<section class="pref-card"><div class="pref-copy"><b>Режим организованности</b><small>Аккуратные отступы, сетки и выравнивание интерфейса</small></div><button class="ios-switch" type="button" role="switch" aria-checked="${!!S.organized}" data-a="organized" aria-label="Режим организованности"></button></section><h3>Сложность</h3><div class="row">${['Легко','Нормально','Сложно'].map((t,i)=>`<button class="${S.diff==i?'sel':''}" data-a="diff" data-v="${i}">${t}</button>`).join('')}</div><h3>Обои</h3><div class="row">${['Фиолет','Море','Закат'].map((t,i)=>`<button data-a="wp" data-v="${i}">${t}</button>`).join('')}</div><label>Своё фото<input type="file" id="wp" accept="image/*"></label><h3>ИИ в чатах</h3><input type="password" id="aikey" placeholder="Ключ OpenRouter" value="${esc(S.aiKey||'')}" autocomplete="off"><h3>Игра</h3><p>День ${day()+1}, скидка ${off()}%</p><button data-a="reset">Начать заново</button>`}else base();
 if(S.wallImg)$('#area').style.background=`url(${S.wallImg}) center/cover`;
 if(app!='resale')return;const B=$('#body');
 if(view&&view.meet){const m=S.meet[view.meet];$('header').hidden=true;$('#nav').hidden=true;B.className='chat';
@@ -794,5 +796,37 @@ input[type="checkbox"]:checked::after,input[type="radio"]:checked::after{
   </filter>
 </svg>
 
+
+<style id="organized-mode">
+.pref-card{display:flex;align-items:center;gap:16px;justify-content:space-between;padding:15px 16px;margin:12px 0 20px;background:#1c1c1e;border:1px solid #ffffff12;border-radius:19px}
+.pref-copy{display:flex;flex-direction:column;gap:5px;min-width:0}.pref-copy b{font-size:14px;font-weight:650}.pref-copy small{max-width:250px;line-height:1.4}
+.ios-switch{position:relative;flex:0 0 51px;width:51px;height:31px;padding:0;border-radius:999px;background:#39393d;border:1px solid #ffffff20;box-shadow:inset 0 1px 3px #0006;transition:background .28s ease,border-color .28s ease}
+.ios-switch::before{content:"";position:absolute;left:2px;top:2px;width:25px;height:25px;border-radius:50%;background:linear-gradient(#fff,#e7e7eb);box-shadow:0 2px 5px #0005;transition:transform .48s cubic-bezier(.22,1,.36,1)}
+.ios-switch[aria-checked="true"]{background:#30d158;border-color:#30d158}.ios-switch[aria-checked="true"]::before{transform:translateX(20px)}
+.ios-switch:focus-visible{outline:3px solid #0a84ff88;outline-offset:3px}
+body.organized #body{padding-left:clamp(16px,4vw,25px);padding-right:clamp(16px,4vw,25px)}
+body.organized #body h1,body.organized #body h2,body.organized #body h3{margin-top:24px;margin-bottom:13px}
+body.organized #body .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+body.organized #body .chips{display:flex;flex-wrap:wrap;gap:8px;padding:7px 0 13px}
+body.organized #body #grid,body.organized #body .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+body.organized #body .it{min-width:0;text-align:left;border:1px solid #ffffff10;border-radius:17px;padding:0 0 12px;overflow:hidden}
+body.organized #body .it .pic{width:100%;aspect-ratio:1.12;display:grid;place-items:center;overflow:hidden}
+body.organized #body .it .pic img{width:100%;height:100%;object-fit:cover}
+body.organized #body .line,body.organized #body .of,body.organized #body details,body.organized #body .bc{margin:10px 0;border-radius:18px}
+body.organized #body input:not([type=file]),body.organized #body select,body.organized #body textarea{min-width:0}
+body.organized #body form{display:grid;gap:11px}
+body.organized #body .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+body.organized #body .tiles button{min-width:0}
+@media(max-width:370px){body.organized #body #grid,body.organized #body .g{gap:9px}body.organized #body .it{font-size:13px}}
+</style>
+<style id="liquid-dock-indicator">
+#nav{--dock-index:0;isolation:isolate}
+#nav::after{content:"";position:absolute;z-index:0;pointer-events:none;left:7px;top:7px;bottom:7px;width:calc((100% - 14px)/5);border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(10,132,255,.16) 55%,rgba(255,255,255,.045));border:1px solid rgba(255,255,255,.23);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(0,0,0,.16),0 4px 16px rgba(0,0,0,.2);transform:translateX(calc(var(--dock-index)*100%));transition:transform .58s cubic-bezier(.22,1,.36,1),border-radius .3s ease;filter:url(#liquid-distort)}
+#nav button.on::before{opacity:0!important}#nav button{z-index:1}
+@media(prefers-reduced-motion:reduce){#nav::after{transition:none!important}}
+</style>
+<script id="liquid-dock-tracker">
+(()=>{const nav=document.getElementById('nav');if(!nav)return;let queued=false;const sync=()=>{queued=false;const buttons=[...nav.querySelectorAll('button[data-a="tab"]')];const active=buttons.findIndex(b=>b.classList.contains('on'));if(active>=0)nav.style.setProperty('--dock-index',active)};const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(sync)}};new MutationObserver(schedule).observe(nav,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden']});window.addEventListener('resize',schedule,{passive:true});sync()})();
+</script>
 </body>
 </html>
