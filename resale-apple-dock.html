@@ -440,7 +440,13 @@ const offer=()=>S.offers.find(o=>o.id==view.offer);
 const base=render;render=()=>{
 document.body.classList.toggle('organized',!!S.organized);
 if(app=='settings'){$('#win').hidden=false;$('header').hidden=false;$('#nav').hidden=true;$('#wt').textContent='Настройки';const B=$('#body');B.className='';
-B.innerHTML=`<section class="pref-card"><div class="pref-copy"><b>Режим организованности</b><small>Аккуратные отступы, сетки и выравнивание интерфейса</small></div><button class="ios-switch" type="button" role="switch" aria-checked="${!!S.organized}" data-a="organized" aria-label="Режим организованности"></button></section><h3>Сложность</h3><div class="row">${['Легко','Нормально','Сложно'].map((t,i)=>`<button class="${S.diff==i?'sel':''}" data-a="diff" data-v="${i}">${t}</button>`).join('')}</div><h3>Обои</h3><div class="row">${['Фиолет','Море','Закат'].map((t,i)=>`<button data-a="wp" data-v="${i}">${t}</button>`).join('')}</div><label>Своё фото<input type="file" id="wp" accept="image/*"></label><h3>ИИ в чатах</h3><input type="password" id="aikey" placeholder="Ключ OpenRouter" value="${esc(S.aiKey||'')}" autocomplete="off"><h3>Игра</h3><p>День ${day()+1}, скидка ${off()}%</p><button data-a="reset">Начать заново</button>`}else base();
+B.innerHTML=`<section class="pref-card"><div class="pref-copy"><b>Режим организованности</b><small>Аккуратные отступы, сетки и выравнивание интерфейса</small></div><button class="ios-switch" type="button" role="switch" aria-checked="${!!S.organized}" data-a="organized" aria-label="Режим организованности"></button></section><h3>Сложность</h3><div class="row">${['Легко','Нормально','Сложно'].map((t,i)=>`<button class="${S.diff==i?'sel':''}" data-a="diff" data-v="${i}">${t}</button>`).join('')}</div><h3>Обои</h3><div class="row">${['Фиолет','Море','Закат'].map((t,i)=>`<button data-a="wp" data-v="${i}">${t}</button>`).join('')}</div><label>Своё фото<input type="file" id="wp" accept="image/*"></label><h3>Mod Menu</h3><section class="mod-panel">
+<div class="mod-head"><span class="mod-mark">M</span><div><b>Режим модификаций</b><small>Дополнительные возможности игрового режима</small></div><span class="mod-state">${S.modUnlocked?'АКТИВЕН':'ЗАКРЫТ'}</span></div>
+${S.modUnlocked?`<div class="mod-tools">
+<label class="mod-label" for="mod-money">Количество игровых денег</label><div class="mod-inline"><input id="mod-money" type="number" min="1" step="1" placeholder="Например, 1000000"><button class="pri" data-a="modmoney">Начислить</button></div>
+<label class="mod-label" for="mod-item">Предмет для выдачи</label><div class="mod-inline"><select id="mod-item">${BASE.map((x,i)=>`<option value="${i}">${esc(x.title)}</option>`).join('')}</select><button class="pri" data-a="moditem">Выдать</button></div>
+<p class="mod-note">Предметы появятся в инвентаре, деньги — на игровом счёте.</p></div>`:`<div class="mod-tools"><label class="mod-label" for="mod-code">Код доступа</label><div class="mod-inline"><input id="mod-code" type="password" placeholder="Введите код" autocomplete="off"><button class="pri" data-a="modunlock">Разблокировать</button></div><p class="mod-note">Введите код, чтобы открыть инструменты модификации.</p></div>`}
+</section><h3>ИИ в чатах</h3><input type="password" id="aikey" placeholder="Ключ OpenRouter" value="${esc(S.aiKey||'')}" autocomplete="off"><h3>Игра</h3><p>День ${day()+1}, скидка ${off()}%</p><button data-a="reset">Начать заново</button>`}else base();
 if(S.wallImg)$('#area').style.background=`url(${S.wallImg}) center/cover`;
 if(app!='resale')return;const B=$('#body');
 if(view&&view.meet){const m=S.meet[view.meet];$('header').hidden=true;$('#nav').hidden=true;B.className='chat';
@@ -463,6 +469,9 @@ return any(['Чё-чё? Тут машины шумят, повтори.','Ага
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
 if(a=='sleep'){S.sleep++;save();gen();toast('Доброе утро! День '+(day()+1)+(off()?`, скидки −${off()}%`:''))}
 else if(a=='bt')bt=v;else if(a=='diff')S.diff=+v;else if(a=='wp'){S.wall=+v;S.wallImg=''}
+else if(a=='modunlock'){const code=$('#mod-code')?.value||'';if(code==='огурец'){S.modUnlocked=true;save();toast('Mod Menu разблокирован')}else toast('Неверный код');render()}
+else if(a=='modmoney'){const field=$('#mod-money'),amount=Number(field?.value);if(!S.modUnlocked)return;if(!Number.isSafeInteger(amount)||amount<1){toast('Введите целое положительное число');return}money(amount,'Mod Menu: начисление игровых денег');toast('Начислено '+rub(amount));render()}
+else if(a=='moditem'){if(!S.modUnlocked)return;const index=Number($('#mod-item')?.value),source=BASE[index];if(!source)return;const id=Date.now()+Math.floor(Math.random()*1000),item={...source,id,seller:'Вы',mine:true,sold:false};S.kept.push(item);if(!S.orders.includes(id))S.orders.push(id);save();toast('Предмет добавлен в инвентарь');render()}
 else if(a=='reset'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Точно стереть всё?';return}localStorage.removeItem('resale');location.reload()}
 else if(a=='time'){S.meet[key()]={t:v,at:Date.now()+20000}}
 else if(a=='go'){const k=key(),m=S.meet[k],o=view.offer&&offer(),ad0=ad(view.id);Object.assign(m,{name:o?o.name:ad0.seller,price:o?o.price||o.add||0:S.talk?.[view.id]?.deal||ad0.price,rude:0,log:[{t:'Привет! Я на месте, у входа. Это ты?'}]});m.start=m.price;view={...view,meet:k}}
@@ -828,5 +837,14 @@ body.organized #body .tiles button{min-width:0}
 <script id="liquid-dock-tracker">
 (()=>{const nav=document.getElementById('nav');if(!nav)return;let queued=false;const sync=()=>{queued=false;const buttons=[...nav.querySelectorAll('button[data-a="tab"]')];const active=buttons.findIndex(b=>b.classList.contains('on'));if(active>=0)nav.style.setProperty('--dock-index',active)};const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(sync)}};new MutationObserver(schedule).observe(nav,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden']});window.addEventListener('resize',schedule,{passive:true});sync()})();
 </script>
-</body>
+<style id="mod-menu-style">
+.mod-panel{padding:16px;border:1px solid #ffffff14;border-radius:20px;background:linear-gradient(145deg,#1d2027,#151619);box-shadow:0 12px 30px #0003}
+.mod-head{display:flex;align-items:center;gap:11px}.mod-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#0a84ff,#5651d8);font-weight:800;color:#fff}
+.mod-head>div{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}.mod-head small,.mod-note{color:#92929a;font-size:12px;line-height:1.45}
+.mod-state{font-size:9px;letter-spacing:.08em;font-weight:800;color:#ffb84d;background:#ffb84d18;border:1px solid #ffb84d30;padding:5px 7px;border-radius:8px}
+.mod-tools{display:grid;gap:9px;margin-top:18px;padding-top:15px;border-top:1px solid #ffffff12}
+.mod-label{font-size:12px;font-weight:650;color:#c9c9cf}
+.mod-inline{display:flex;gap:8px;align-items:center}.mod-inline input,.mod-inline select{min-width:0;flex:1;width:100%}.mod-inline button{flex:none;padding:11px 13px}
+.mod-note{margin:2px 0 0}
+</style></body>
 </html>
